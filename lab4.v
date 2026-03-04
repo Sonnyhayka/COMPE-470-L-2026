@@ -2,20 +2,20 @@
 module UART(
     input clk, rst, tx_start,
     input [7:0] data_in,
-    output reg data_out,
-    output reg done
+    output reg data_out = 1'b1,
+    output reg done = 1'b0
 );
-    reg [2:0] state;
-    reg [13:0] baud;
-    reg [3:0] index;
-    reg [7:0] data_buff;
+    reg [2:0] state = 3'd0;
+    reg [13:0] baud = 14'd0;
+    reg [3:0] index = 4'd0;
+    reg [7:0] data_buff = 8'd0;
     // State encoding
     localparam [2:0] IDLE = 3'd0, START = 3'd1, SEND = 3'd2, STOP = 3'd3;
     // Baud rate calculation: 100MHz / 9600 baud = 10416.67 clock cycles per bit
     localparam [13:0] BAUD_MAX = 14'd10416;
     // State machine for UART transmission
-    always @(posedge clk or negedge rst) begin
-        if (!rst) begin
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
             state <= IDLE;
             data_out <= 1'b1;
             done <= 1'b0;

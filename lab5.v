@@ -5,11 +5,19 @@ module UART_RX(
     input clk,rst,data_rx,
     output data_tx // Send back to PC
     );
-reg rx_done;
-reg [2:0] state;
-reg [3:0] index;
-reg [7:0] data_in;
-reg [13:0] baud;
+reg rx_done = 1'b0;
+reg [2:0] state = 3'd0;
+reg [3:0] index = 4'd0;
+reg [7:0] data_in = 8'd0;
+reg [13:0] baud = 14'd0;
+
+// Synchonize 
+reg rx_sync_1 = 1'b1;
+reg rx_sync_2 = 1'b1;
+always @(posedge clk) begin
+    rx_sync_1 <= data_rx;
+    rx_sync_2 <= rx_sync_1;
+end
 
 // Standard and 1/2 baud rates for 9600 at 100MHz
 localparam [13:0] BAUD_MAX = 14'd10416;
@@ -43,7 +51,7 @@ always @(posedge clk or posedge rst) begin
                     baud <= 14'd0;
                     index <= 4'd0;
                     // Detect potential start bit
-                    if (data_rx == 1'b0) begin
+                    if (rx_sync_2 == 1'b0) begin
                         state <= START_RX;
                     end
                 end
@@ -54,7 +62,7 @@ always @(posedge clk or posedge rst) begin
                     end else begin
                         baud <= 14'd0;
                         // Verify the start bit is still 0
-                        if (data_rx == 1'b0) begin 
+                        if (rx_sync_2 == 1'b0) begin 
                             state <= STORE_RX;
                         end else begin
                             state <= IDLE; // False start bit, return to IDLE
@@ -69,7 +77,7 @@ always @(posedge clk or posedge rst) begin
                         baud <= baud + 14'd1;
                     end else begin
                         baud <= 14'd0;
-                        data_in[index] <= data_rx; // Sample the data
+                        data_in[index] <= rx_sync_2; // Sample the synchronized data
                         // Move to the next bit or stop if we've received all 8 bits
                         if (index < 4'd7) begin
                             index <= index + 4'd1;
@@ -85,7 +93,7 @@ always @(posedge clk or posedge rst) begin
                     if (baud < BAUD_MAX) begin
                         baud <= baud + 14'd1;
                     end else begin
-                        if (data_rx == 1'b1) begin
+                        if (rx_sync_2 == 1'b1) begin
                             rx_done <= 1'b1; // Trigger the transmitter
                         end
                         state <= IDLE;
