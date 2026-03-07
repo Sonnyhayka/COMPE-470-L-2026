@@ -13,15 +13,15 @@ module digital_clock_tb;
     wire [2:0] led;
 
     digital_clock_top uut (
-        .CLK  (CLK),
-        .sw   (sw),
+        .CLK (CLK),
+        .sw (sw),
         .btnC (btnC),
         .btnU (btnU),
         .btnR (btnR),
-        .seg  (seg),
-        .an   (an),
-        .dp   (dp),
-        .led  (led)
+        .seg (seg),
+        .an (an),
+        .dp (dp),
+        .led (led)
     );
 
     defparam uut.u_clk_div.ONE_HZ_MAX  = 4;
@@ -69,7 +69,7 @@ module digital_clock_tb;
     end
 
     initial begin
-        sw   = 2'b00;
+        sw = 2'b00;
         btnC = 0;
         btnU = 0;
         btnR = 0;
