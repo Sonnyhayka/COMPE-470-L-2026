@@ -1,24 +1,23 @@
+`timescale 1ns / 1ps
 module display_mux (
     input clk_fast,
     input RST,
-    input  [3:0] digit3,
-    input  [3:0] digit2,
-    input  [3:0] digit1,
-    input  [3:0] digit0,
-    output reg  [3:0] anode,
+    input [3:0] digit3,
+    input [3:0] digit2,
+    input [3:0] digit1,
+    input [3:0] digit0,
+    output reg [3:0] anode,
     output [6:0] seg
 );
-
     reg [1:0] sel;
     reg [3:0] current_bcd;
-
     always @(posedge clk_fast or posedge RST) begin
-        if (RST)
+        if (RST) begin
             sel <= 2'b00;
-        else
-            sel <= sel + 1'b1;
+        end else begin
+            sel <= sel + 2'd1;
+        end
     end
-
     always @(*) begin
         case (sel)
             2'b00: begin
@@ -37,16 +36,10 @@ module display_mux (
                 anode = 4'b0111;
                 current_bcd = digit3;
             end
-            default: begin
-                anode = 4'b1111;
-                current_bcd = 4'd0;
-            end
         endcase
     end
-
     bcd_to_7seg decoder (
         .bcd(current_bcd),
         .seg(seg)
     );
-
 endmodule
