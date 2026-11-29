@@ -12,13 +12,20 @@ module time_counter (
     output reg [3:0] min
 );
     reg clk_1hz_prev;
+    reg minup_hold;
+    reg hourup_hold;
     wire tick = clk_1hz & ~clk_1hz_prev;
-    wire min_inc = (enable & tick) | minup_pulse;
+    wire min_inc = (enable & tick) | minup_pulse | minup_hold;
+    wire hour_inc = (hourup_pulse | hourup_hold) & ~min_inc;
     always @(posedge CLK or posedge RST) begin
         if (RST) begin
             clk_1hz_prev <= 1'b0;
+            minup_hold <= 1'b0;
+            hourup_hold <= 1'b0;
         end else begin
             clk_1hz_prev <= clk_1hz;
+            minup_hold <= (minup_pulse | minup_hold) & enable & tick;
+            hourup_hold <= (hourup_pulse | hourup_hold) & min_inc;
         end
     end
     always @(posedge CLK or posedge RST) begin
@@ -49,7 +56,7 @@ module time_counter (
                     min <= min + 4'd1;
                 end
             end
-            if (hourup_pulse) begin
+            if (hour_inc) begin
                 if (hourten == 4'd1 && hour == 4'd2) begin
                     hourten <= 4'd0;
                     hour <= 4'd1;
