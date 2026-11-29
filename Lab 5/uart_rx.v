@@ -6,7 +6,7 @@ module uart_rx (
     output data_tx
 );
     localparam [1:0] IDLE = 2'd0, START = 2'd1, DATA = 2'd2, STOP = 2'd3;
-    localparam [13:0] BAUD_MAX = 14'd10416;
+    localparam [13:0] BAUD_MAX = 14'd10415;
     localparam [13:0] BAUD_HALF = 14'd5208;
     reg [1:0] state = IDLE;
     reg [13:0] baud = 14'd0;

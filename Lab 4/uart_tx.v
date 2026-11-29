@@ -8,7 +8,7 @@ module uart_tx (
     output reg done = 1'b0
 );
     localparam [1:0] IDLE = 2'd0, START = 2'd1, SEND = 2'd2, STOP = 2'd3;
-    localparam [13:0] BAUD_MAX = 14'd10416;
+    localparam [13:0] BAUD_MAX = 14'd10415;
     reg [1:0] state = IDLE;
     reg [13:0] baud = 14'd0;
     reg [2:0] index = 3'd0;
